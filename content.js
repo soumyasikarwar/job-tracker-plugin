@@ -2,7 +2,7 @@
   function getText(selectors) {
     for (const sel of selectors) {
       const el = document.querySelector(sel);
-      if (el && el.innerText.trim()) return el.innerText.trim();
+      if (el && el.innerText && el.innerText.trim()) return el.innerText.trim();
     }
     return "";
   }
@@ -15,9 +15,22 @@
     return "";
   }
 
+  function getJobKey() {
+    const url = new URL(window.location.href);
+    const currentJobId = url.searchParams.get("currentJobId");
+    if (currentJobId) return `linkedin-${currentJobId}`;
+
+    const slug = url.searchParams.get("job_listing_slug");
+    if (slug) return `wellfound-${slug}`;
+
+    return `${url.hostname}${url.pathname}`.replace(/\/+$/, "");
+  }
+
   function extractJobDetails() {
     const host = window.location.hostname;
-    let role = "", company = "", logo = "";
+    let role = "";
+    let company = "";
+    let logo = "";
 
     if (host.includes("linkedin.com")) {
       role = getText([
@@ -35,8 +48,9 @@
         ".jobs-unified-top-card img.ember-view"
       ]);
     } else if (host.includes("wellfound.com")) {
-      role = getText(["h1"]);
-      company = getText(["a[href*='/company/'] span", "header a"]);
+      role = getText(["h1", "[data-test='job-title']"]);
+      company = getText(["h2 a", "a[href*='/company/']"]);
+      logo = getLogo(["img[alt*='logo' i]", "img[src*='wellfound']", "header img"]);
     } else if (host.includes("indeed.com")) {
       role = getText([".jobsearch-JobInfoHeader-title", "h1"]);
       company = getText(["[data-company-name='true']", ".jobsearch-InlineCompanyRating div"]);
@@ -50,6 +64,7 @@
 
     return {
       id: Date.now(),
+      jobKey: getJobKey(),
       role: role || "Untitled Role",
       company: company || "Unknown Company",
       logo: logo || "",
@@ -83,32 +98,48 @@
     setTimeout(() => toast.remove(), 3500);
   }
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button, a");
-    if (!btn) return;
-    const label = (btn.innerText || btn.getAttribute("aria-label") || "").toLowerCase();
-
-    const isApplyClick =
-      label.includes("submit application") ||
-      label.includes("easy apply") ||
-      label === "apply" ||
-      label.includes("apply now") ||
-      label.includes("apply on company site");
-
-    if (!isApplyClick) return;
-
+  function recordCurrentJob() {
     const job = extractJobDetails();
-
     chrome.storage.local.get({ jobs: [] }, (res) => {
-      const exists = res.jobs.some(
-        (j) => j.url.split("?")[0] === job.url.split("?")[0]
-      );
+      const exists = res.jobs.some((j) => (j.jobKey || j.url) === job.jobKey);
       if (exists) return;
 
       const updated = [job, ...res.jobs];
       chrome.storage.local.set({ jobs: updated }, () => {
-        showToast(`✅ Auto-saved: ${job.role} @ ${job.company}`);
+        showToast(`Auto-saved: ${job.role} @ ${job.company}`);
       });
     });
-  }, true);
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target.closest("button, a, [role='button']");
+      if (!target) return;
+
+      const label = (
+        target.innerText ||
+        target.getAttribute("aria-label") ||
+        target.getAttribute("data-tracking-control-name") ||
+        ""
+      )
+        .toLowerCase()
+        .trim();
+
+      if (label.includes("undo") || label.includes("save") || label.includes("share")) return;
+
+      const isApplyClick =
+        label.includes("submit application") ||
+        label.includes("send application") ||
+        label.includes("easy apply") ||
+        label === "apply" ||
+        label.includes("apply now") ||
+        label.includes("apply on company site") ||
+        label.includes("apply to ");
+
+      if (!isApplyClick) return;
+      setTimeout(recordCurrentJob, 600);
+    },
+    true
+  );
 })();
