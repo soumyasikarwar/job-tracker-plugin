@@ -9,6 +9,7 @@
     "*://*.wellfound.com/*",
     "*://*.indeed.com/*",
     "*://*.naukri.com/*",
+    "*://*.instahyre.com/*",
     "<all_urls>"
   ],
   "action": {
@@ -20,7 +21,8 @@
         "*://*.linkedin.com/jobs/*",
         "*://*.wellfound.com/jobs/*",
         "*://*.indeed.com/*",
-        "*://*.naukri.com/*"
+        "*://*.naukri.com/*",
+        "*://*.instahyre.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"
