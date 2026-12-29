@@ -1,11 +1,29 @@
 {
   "manifest_version": 3,
-  "name": "Soumya's Job Application Tracker",
-  "version": "1.0",
-  "description": "One-click job tracker for LinkedIn, Wellfound, Indeed, Naukri & company career pages. Tracks CTC, callback, email, and company logo.",
-  "permissions": ["activeTab", "scripting", "storage"],
+  "name": "JobTracker Auto-Plugin",
+  "version": "2.0",
+  "description": "Automatically records jobs when you click Apply and includes a weekly dashboard.",
+  "permissions": ["storage", "activeTab", "tabs"],
+  "host_permissions": [
+    "*://*.linkedin.com/*",
+    "*://*.wellfound.com/*",
+    "*://*.indeed.com/*",
+    "*://*.naukri.com/*",
+    "<all_urls>"
+  ],
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "Track this job"
-  }
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.linkedin.com/jobs/*",
+        "*://*.wellfound.com/jobs/*",
+        "*://*.indeed.com/*",
+        "*://*.naukri.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }
