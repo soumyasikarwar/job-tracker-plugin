@@ -46,62 +46,6 @@
     </table>
   </div>
 
-  <script>
-    function render(jobs) {
-      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      document.getElementById("cWeek").innerText = jobs.filter(j => new Date(j.date).getTime() >= weekAgo).length;
-      document.getElementById("cTotal").innerText = jobs.length;
-      document.getElementById("cInt").innerText = jobs.filter(j => j.status === "Interview" || j.status === "Offer").length;
-      document.getElementById("cRej").innerText = jobs.filter(j => j.status === "Rejected").length;
-
-      const tbody = document.getElementById("rows");
-      tbody.innerHTML = jobs.map(j => `
-        <tr>
-          <td>
-            <div class="co">
-              ${j.logo ? `<img src="${j.logo}" />` : ""}
-              <div>
-                <a href="${j.url}" target="_blank">${j.role}</a><br/>
-                <span style="color:#6b7280;font-size:12px;">${j.company}</span>
-              </div>
-            </div>
-          </td>
-          <td>${new Date(j.date).toLocaleDateString()}</td>
-          <td>
-            <select data-id="${j.id}" data-field="chance">
-              ${["Strong", "Good", "Stretch"].map(o => `<option ${j.chance === o ? "selected" : ""}>${o}</option>`).join("")}
-            </select>
-          </td>
-          <td>
-            <select data-id="${j.id}" data-field="status">
-              ${["Applied", "Heard back", "Interview", "Offer", "Rejected"].map(o => `<option ${j.status === o ? "selected" : ""}>${o}</option>`).join("")}
-            </select>
-          </td>
-          <td><input size="8" placeholder="12 LPA" value="${j.ctc || ""}" data-id="${j.id}" data-field="ctc" /></td>
-          <td><input size="16" placeholder="hr@co.com" value="${j.email || ""}" data-id="${j.id}" data-field="email" /></td>
-          <td><button class="del" data-del="${j.id}">✕</button></td>
-        </tr>
-      `).join("");
-
-      document.querySelectorAll("[data-field]").forEach(el => {
-        el.addEventListener("change", () => {
-          const id = Number(el.dataset.id);
-          const field = el.dataset.field;
-          const next = jobs.map(j => j.id === id ? { ...j, [field]: el.value } : j);
-          chrome.storage.local.set({ jobs: next }, () => render(next));
-        });
-      });
-
-      document.querySelectorAll("[data-del]").forEach(el => {
-        el.addEventListener("click", () => {
-          const id = Number(el.dataset.del);
-          const next = jobs.filter(j => j.id !== id);
-          chrome.storage.local.set({ jobs: next }, () => render(next));
-        });
-      });
-    }
-
-    chrome.storage.local.get({ jobs: [] }, ({ jobs }) => render(jobs));
-  </script>
+  <script src="dashboard.js"></script>
 </body>
 </html>
