@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "JobTracker Auto-Plugin",
-  "version": "2.0",
-  "description": "Automatically records jobs when you click Apply and includes a weekly dashboard.",
+  "version": "2.1",
+  "description": "Automatically records jobs when you click Apply across job boards and career pages.",
   "permissions": ["storage", "activeTab", "tabs"],
   "host_permissions": [
     "*://*.linkedin.com/*",
@@ -18,8 +18,8 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.linkedin.com/jobs/*",
-        "*://*.wellfound.com/jobs/*",
+        "*://*.linkedin.com/*",
+        "*://*.wellfound.com/*",
         "*://*.indeed.com/*",
         "*://*.naukri.com/*",
         "*://*.instahyre.com/*"
