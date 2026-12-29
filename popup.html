@@ -1,155 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Tracker</title>
-<style>
-  :root {
-    --bg: #f4f6f8;
-    --card: #ffffff;
-    --ink: #18263a;
-    --muted: #5a697d;
-    --line: #d6dde2;
-    --accent: #2453b3;
-    --ok: #1d7552;
-    --danger: #a93226;
-  }
-  * { box-sizing: border-box; }
-  body {
-    width: 390px;
-    max-height: 580px;
-    margin: 0;
-    padding: 12px;
-    font: 13px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-  }
-  h1 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
-  .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e8eefc; color: var(--accent); }
-  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-  .tab {
-    flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--card); color: var(--ink); font-weight: 600; cursor: pointer;
-  }
-  .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
-  }
-  .logo-preview {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
-    padding: 8px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line);
-  }
-  .logo-preview img {
-    width: 36px; height: 36px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid var(--line);
-  }
-  label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin: 8px 0 3px; text-transform: uppercase; }
-  input, select {
-    width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line);
-    font: inherit; background: #fff; color: var(--ink);
-  }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn {
-    width: 100%; margin-top: 12px; padding: 9px 12px; border: 0; border-radius: 8px;
-    background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
-  }
-  .btn:hover { opacity: 0.92; }
-  .msg { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--ok); min-height: 16px; }
-  .list { display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto; }
-  .item {
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .item-top { display: flex; align-items: center; gap: 9px; }
-  .item-logo {
-    width: 34px; height: 34px; border-radius: 7px; object-fit: contain;
-    background: #fff; border: 1px solid var(--line); flex-shrink: 0;
-  }
-  .item-info { flex: 1; min-width: 0; }
-  .item-company { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item-role { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .item-grid input, .item-grid select { padding: 5px 7px; font-size: 12px; }
-  .item-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
-  .item-foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
-  .del {
-    border: 0; background: none; color: var(--danger); font-size: 11px; font-weight: 700; cursor: pointer; padding: 2px 4px;
-  }
-  .empty { text-align: center; padding: 24px 12px; color: var(--muted); }
-  .hide { display: none; }
-</style>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 320px; font-family: system-ui, sans-serif; margin: 0; padding: 14px; background: #f9fafb; color: #111827; }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    .stats { display: flex; gap: 8px; margin-bottom: 12px; }
+    .stat { flex: 1; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; text-align: center; }
+    .stat strong { display: block; font-size: 18px; }
+    .stat span { font-size: 11px; color: #6b7280; }
+    button { width: 100%; padding: 10px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .recent { margin-top: 12px; font-size: 12px; }
+    .item { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; margin-top: 6px; }
+    .item b { display: block; }
+    .item span { color: #6b7280; font-size: 11px; }
+  </style>
 </head>
 <body>
-  <h1>
-    <span>Job Tracker Plug-in</span>
-    <span class="pill" id="countPill">0 Applied</span>
-  </h1>
-
-  <div class="tabs">
-    <button type="button" class="tab active" id="tabAdd">Save Current Job</button>
-    <button type="button" class="tab" id="tabList">My Applied (<span id="tabCount">0</span>)</button>
+  <h3>JobTracker Auto</h3>
+  <div class="stats">
+    <div class="stat"><strong id="weekCount">0</strong><span>This Week</span></div>
+    <div class="stat"><strong id="totalCount">0</strong><span>Total Saved</span></div>
   </div>
-
-  <!-- Tab 1: Auto-captured form -->
-  <div id="viewAdd" class="card">
-    <div class="logo-preview">
-      <img id="logoImg" src="https://placehold.co/36x36/e8eefc/2453b3?text=J" alt="logo">
-      <div style="min-width:0;flex:1;">
-        <div style="font-weight:700;font-size:12px;" id="sourceLabel">Detecting job page...</div>
-        <div style="font-size:11px;color:#5a697d;">Works on LinkedIn, Wellfound, Indeed, Naukri &amp; Careers</div>
-      </div>
-    </div>
-
-    <label for="company">Company Name</label>
-    <input id="company" placeholder="e.g. Myntra">
-
-    <label for="role">Role Title</label>
-    <input id="role" placeholder="e.g. Category Manager">
-
-    <div class="row">
-      <div>
-        <label for="ctc">CTC Offered</label>
-        <input id="ctc" placeholder="e.g. ₹14 LPA">
-      </div>
-      <div>
-        <label for="callback">Callback Chance</label>
-        <select id="callback">
-          <option value="Strong">Strong</option>
-          <option value="Good" selected>Good</option>
-          <option value="Stretch">Stretch</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <label for="status">Application Status</label>
-        <select id="status">
-          <option value="Applied">Applied</option>
-          <option value="Heard back">Heard back</option>
-          <option value="Interview">Interview</option>
-          <option value="Offer">Offer</option>
-          <option value="Rejected">Rejected</option>
-        </select>
-      </div>
-      <div>
-        <label for="date">Date Applied</label>
-        <input id="date" type="date">
-      </div>
-    </div>
-
-    <label for="email">Recruiter / HR Email</label>
-    <input id="email" placeholder="hr@company.com">
-
-    <button type="button" class="btn" id="saveBtn">Save to Applied Tracker</button>
-    <div class="msg" id="msg"></div>
-  </div>
-
-  <!-- Tab 2: Applied list -->
-  <div id="viewList" class="hide">
-    <div class="list" id="appliedList"></div>
-  </div>
-
+  <button id="openDash">Open Full Dashboard ↗</button>
+  <div class="recent" id="recentList"></div>
   <script src="popup.js"></script>
 </body>
 </html>
