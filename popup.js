@@ -1,3 +1,12 @@
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   chrome.storage.local.get({ jobs: [] }, ({ jobs }) => {
     const now = Date.now();
@@ -15,8 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     list.innerHTML = jobs.slice(0, 3).map((j) => `
       <div class="item">
-        <b>${j.role}</b>
-        <span>${j.company} • ${j.status}</span>
+        <b>${escapeHtml(j.role)}</b>
+        <span>${escapeHtml(j.company)} • ${escapeHtml(j.status)}</span>
       </div>
     `).join("");
   });
